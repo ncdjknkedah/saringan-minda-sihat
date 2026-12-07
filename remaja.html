@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="ms" class="text-[16px]">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TenangLah! - Saringan &amp; Intervensi Minda Sihat Remaja</title>
+
+  <!-- Memuatkan fon Inter daripada Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Memuatkan Tailwind CSS untuk reka bentuk responsif moden -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Gaya tambahan untuk animasi pernafasan, peralihan lembut & format cetakan surat rujukan -->
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+    .breath-orb {
+      transition: transform 3.5s ease-in-out, box-shadow 1s ease-in-out;
+    }
+    .breath-orb.expand {
+      transform: scale(1.48);
+      box-shadow: 0 0 36px rgba(99, 102, 241, 0.45);
+    }
+    .breath-orb.hold {
+      transform: scale(1.48);
+      box-shadow: 0 0 42px rgba(14, 165, 233, 0.55);
+    }
+    .breath-orb.shrink {
+      transform: scale(1.0);
+      box-shadow: 0 0 18px rgba(99, 102, 241, 0.25);
+    }
+
+    /* Peraturan Cetakan: Hanya cetak surat rujukan rasmi dengan kemas */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableLetter, #printableLetter * {
+        visibility: visible;
+      }
+      #printableLetter {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 20px;
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-16">
+
+  <!-- ==================== BAR AKSESIBILITI (BAHASA & SAIZ HURUF) ==================== -->
+  <div class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs no-print">
+    <div class="max-w-lg mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Pilihan 4 Bahasa Utama Malaysia -->
+      <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl" role="group" aria-label="Pilihan Bahasa">
+        <button type="button" onclick="setLanguage('ms')" data-lang-btn="ms"
+          class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-indigo-600 text-white shadow-xs">BM</button>
+        <button type="button" onclick="setLanguage('en')" data-lang-btn="en"
+          class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">EN</button>
+        <button type="button" onclick="setLanguage('zh')" data-lang-btn="zh"
+          class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">中文</button>
+        <button type="button" onclick="setLanguage('ta')" data-lang-btn="ta"
+          class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">தமிழ்</button>
+      </div>
+
+      <!-- Kawalan Saiz Huruf -->
+      <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl" role="group" aria-label="Saiz Huruf">
+        <button type="button" onclick="setFontSize('sm')" data-size-btn="sm"
+          class="size-btn px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-600 hover:text-slate-900" title="Kecil">A-</button>
+        <button type="button" onclick="setFontSize('md')" data-size-btn="md"
+          class="size-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-indigo-700 shadow-xs" title="Sederhana">A</button>
+        <button type="button" onclick="setFontSize('lg')" data-size-btn="lg"
+          class="size-btn px-2 py-1 rounded-lg text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900" title="Besar">A+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bekas Utama Aplikasi -->
+  <main class="w-full max-w-lg mx-auto px-4 pt-4">
+
+    <!-- ====================================================================== -->
+    <!-- SKRIN 1: HALAMAN ALU-ALUAN (WELCOMING PAGE) INTERAKTIF REMAJA          -->
+    <!-- ====================================================================== -->
+    <section id="view-welcome" class="app-view space-y-4 animate-fade-in">
+
+      <!-- Kad Hero Utama -->
+      <div class="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-sky-500 text-white p-6 rounded-3xl shadow-xl shadow-indigo-200/70">
+        <!-- Hiasan bulatan latar -->
+        <div class="absolute -top-10 -right-10 w-36 h-36 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+        <div class="absolute -bottom-8 -left-8 w-28 h-28 bg-sky-300/20 rounded-full blur-lg pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center text-center">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full mb-3" data-i18n="welcomeBadge">
+            Ruang Selamat Remaja • KKM
+          </span>
+
+          <!-- Ilustrasi SVG Interaktif Terapung -->
+          <div class="w-24 h-24 rounded-3xl bg-white/15 backdrop-blur-md flex items-center justify-center mb-3 shadow-inner animate-float">
+            <svg class="w-14 h-14 text-white" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="26" fill="rgba(255,255,255,0.2)"/>
+              <path d="M22 28C22 26.3431 23.3431 25 25 25C26.6569 25 28 26.3431 28 28" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <path d="M36 28C36 26.3431 37.3431 25 39 25C40.6569 25 42 26.3431 42 28" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <path d="M23 38C25.5 42 38.5 42 41 38" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <path d="M48 16L51 19M51 16L48 19" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="15" cy="18" r="2.5" fill="#7DD3FC"/>
+            </svg>
+          </div>
+
+          <h1 class="text-3xl font-extrabold tracking-tight mb-1">TenangLah!</h1>
+          <p class="text-sm text-indigo-50/95 max-w-xs leading-relaxed" data-i18n="welcomeSubtitle">
+            Semak vibe minda anda dalam 2 minit. Dapatkan tip santai atau bantuan selamat tanpa stigma.
+          </p>
+        </div>
+      </div>
+
+      <!-- Widget Semakan Mood Pantas (Interaktif) -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+        <p class="text-sm font-bold text-slate-900 mb-3 text-center" data-i18n="moodPrompt">
+          Bagaimana perasaan anda hari ini?
+        </p>
+        <div class="grid grid-cols-4 gap-2" id="moodGrid">
+          <button type="button" onclick="selectMood('happy', this)"
+            class="mood-btn flex flex-col items-center p-2.5 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/60 transition cursor-pointer">
+            <span class="text-2xl mb-1">😊</span>
+            <span class="text-[11px] font-bold text-slate-700" data-i18n="moodHappy">Gembira</span>
+          </button>
+          <button type="button" onclick="selectMood('okay', this)"
+            class="mood-btn flex flex-col items-center p-2.5 rounded-2xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 transition cursor-pointer">
+            <span class="text-2xl mb-1">😐</span>
+            <span class="text-[11px] font-bold text-slate-700" data-i18n="moodOkay">Biasa</span>
+          </button>
+          <button type="button" onclick="selectMood('anxious', this)"
+            class="mood-btn flex flex-col items-center p-2.5 rounded-2xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 transition cursor-pointer">
+            <span class="text-2xl mb-1">😰</span>
+            <span class="text-[11px] font-bold text-slate-700" data-i18n="moodAnxious">Resah</span>
+          </button>
+          <button type="button" onclick="selectMood('sad', this)"
+            class="mood-btn flex flex-col items-center p-2.5 rounded-2xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/60 transition cursor-pointer">
+            <span class="text-2xl mb-1">😔</span>
+            <span class="text-[11px] font-bold text-slate-700" data-i18n="moodSad">Murung</span>
+          </button>
+        </div>
+        <p id="moodFeedback" class="hidden mt-3 text-xs font-medium text-indigo-800 bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-center animate-fade-in"></p>
+      </div>
+
+      <!-- Ciri Privasi & Jaminan -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs">
+          <span class="text-lg">🔒</span>
+          <p class="text-[11px] font-bold text-slate-700 mt-1" data-i18n="featPrivate">Rahsia &amp; Selamat</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs">
+          <span class="text-lg">⚡</span>
+          <p class="text-[11px] font-bold text-slate-700 mt-1" data-i18n="featFast">Cepat (2 Minit)</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs">
+          <span class="text-lg">💙</span>
+          <p class="text-[11px] font-bold text-slate-700 mt-1" data-i18n="featSupport">Tiada Stigma</p>
+        </div>
+      </div>
+
+      <!-- Butang Tindakan Utama -->
+      <div class="space-y-2.5 pt-1">
+        <button type="button" onclick="startScreening()"
+          class="w-full py-4 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-base shadow-lg shadow-indigo-200 transition cursor-pointer flex items-center justify-center gap-2">
+          <span data-i18n="btnStartScreen">Mula Saringan Kendiri</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" onclick="openInterventionsDirectly('ringan')"
+          class="w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer" data-i18n="btnExplore">
+          Teroka Zon Relaksasi &amp; Tip 10B
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- SKRIN 2: SARINGAN BERPERINGKAT (GAD-2 / WHOOLEY -> GAD-7 / PHQ-9)      -->
+    <!-- ====================================================================== -->
+    <section id="view-screening" class="app-view hidden space-y-4 animate-fade-in">
+
+      <!-- Pengepala Saringan & Bar Kemajuan -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <button type="button" onclick="goHome()" class="text-xs font-bold text-slate-500 hover:text-indigo-600 cursor-pointer" data-i18n="btnBackHome">
+            ← Utama
+          </button>
+          <span id="screenStageBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">
+            Tahap 1: Saringan Awal
+          </span>
+        </div>
+        <h2 id="screenTitle" class="text-lg font-extrabold text-slate-900">Saringan Awal (GAD-2 &amp; Whooley)</h2>
+        <p id="screenSubtitle" class="text-xs text-slate-500 mt-1 leading-relaxed">
+          Jawab dengan jujur mengikut perasaan anda kebelakangan ini. Tiada jawapan betul atau salah.
+        </p>
+
+        <!-- Bar Kemajuan -->
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-3">
+          <div id="screenProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-400 rounded-full transition-all duration-300" style="width: 35%;"></div>
+        </div>
+      </div>
+
+      <!-- Bekas Soalan Dinamik -->
+      <form id="screeningForm" class="space-y-3" onsubmit="return false;">
+        <div id="questionsContainer" class="space-y-3"></div>
+
+        <!-- Amaran Segera PHQ-9 Soalan 9 (Muncul automatik jika jawapan > 0) -->
+        <div id="q9LiveAlert" class="hidden bg-rose-50 border-2 border-rose-400 rounded-3xl p-4 shadow-md animate-fade-in">
+          <div class="flex items-start gap-3">
+            <span class="text-2xl shrink-0">🚨</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-rose-900" data-i18n="q9AlertTitle">
+                Kami Prihatin Tentang Keselamatan Anda
+              </h3>
+              <p class="text-xs text-rose-800 mt-1 leading-relaxed" data-i18n="q9AlertBody">
+                Jawapan anda menunjukkan anda mungkin sedang melalui detik yang sangat sukar. Anda tidak bersendirian—selepas ini, kami akan bantu sediakan saluran sokongan segera dan surat rujukan untuk anda.
+              </p>
+              <a href="tel:15555" class="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">
+                <span>☎</span> <span data-i18n="callHealNow">Hubungi Talian HEAL 15555 Sekarang</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Butang Hantar / Teruskan -->
+        <div class="pt-2">
+          <button type="button" id="btnSubmitStage" onclick="handleStageSubmit()"
+            class="w-full py-4 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-base shadow-md transition cursor-pointer">
+            Semak Keputusan →
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- SKRIN 3: KEPUTUSAN, INTERVENSI & RUJUKAN                               -->
+    <!-- ====================================================================== -->
+    <section id="view-result" class="app-view hidden space-y-4 animate-fade-in">
+
+      <!-- Bar Atas Skrin Keputusan -->
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="goHome()" class="text-xs font-bold text-slate-600 hover:text-indigo-600 bg-white px-3 py-2 rounded-xl border border-slate-200 cursor-pointer" data-i18n="btnBackHome">
+          ← Utama
+        </button>
+        <button type="button" onclick="startScreening()" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-xl cursor-pointer" data-i18n="btnRetake">
+          Ulang Saringan
+        </button>
+      </div>
+
+      <!-- Ringkasan Skor Saringan (Ditunjuk apabila datang daripada saringan) -->
+      <div id="scoreSummaryCard" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+        <h2 class="text-base font-extrabold text-slate-900 mb-3" data-i18n="summaryTitle">Ringkasan Keputusan Saringan Anda</h2>
+        <div id="scoreBadgesGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Tab Penukar Zon Intervensi -->
+      <nav id="scoreTabs" class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1.5 rounded-2xl" aria-label="Tahap Intervensi">
+        <button type="button" data-tab="normal" onclick="switchTab('normal')"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-white text-emerald-700 shadow-xs" data-i18n="tabNormal">
+          Normal
+        </button>
+        <button type="button" data-tab="ringan" onclick="switchTab('ringan')"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900" data-i18n="tabMild">
+          Ringan / Sederhana
+        </button>
+        <button type="button" data-tab="teruk" onclick="switchTab('teruk')"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900" data-i18n="tabSevere">
+          Perlu Rujukan
+        </button>
+      </nav>
+
+      <!-- ==================== ZON A: SKOR NORMAL ==================== -->
+      <div id="tab-normal" class="score-section space-y-4 animate-fade-in">
+        <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 mb-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span data-i18n="normalBadge">Status: Baik &amp; Terkawal</span>
+          </span>
+          <h3 class="text-lg font-bold text-slate-900 mb-1.5" data-i18n="normalTitle">Tahniah! Teruskan Jaga Minda Anda</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-i18n="normalDesc">
+            Kesihatan mental yang baik membantu anda menikmati kehidupan, berdaya tindak terhadap stres harian, dan membina hubungan yang positif.
+          </p>
+        </article>
+
+        <!-- 4 Amalan Minda Sihat Remaja -->
+        <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+          <h3 class="text-base font-bold text-slate-900 mb-3" data-i18n="habitsTitle">4 Amalan Minda Sihat Remaja</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3.5">
+              <p class="text-sm font-bold text-emerald-950 mb-1" data-i18n="habit1Title">Beriadah</p>
+              <p class="text-xs text-slate-600" data-i18n="habit1Desc">Luangkan masa untuk hobi dan aktiviti luar.</p>
+            </div>
+            <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-3.5">
+              <p class="text-sm font-bold text-sky-950 mb-1" data-i18n="habit2Title">Bebas Rokok</p>
+              <p class="text-xs text-slate-600" data-i18n="habit2Desc">Jauhi rokok dan vape untuk kesihatan emosi.</p>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-100 rounded-2xl p-3.5">
+              <p class="text-sm font-bold text-amber-950 mb-1" data-i18n="habit3Title">Makan Sihat</p>
+              <p class="text-xs text-slate-600" data-i18n="habit3Desc">Ambil buah, sayur, ikan, kekacang &amp; bijiran.</p>
+            </div>
+            <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5">
+              <p class="text-sm font-bold text-indigo-950 mb-1" data-i18n="habit4Title">Kongsi Masalah</p>
+              <p class="text-xs text-slate-600" data-i18n="habit4Desc">Berbual dengan keluarga, rakan atau guru.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Kaedah LAH -->
+        <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+          <h3 class="text-base font-bold text-slate-900 mb-1" data-i18n="lahTitle">Bantu Rakan dengan Kaedah "LAH"</h3>
+          <p class="text-xs text-slate-500 mb-3" data-i18n="lahSubtitle">Jika rakan kelihatan murung atau resah, hulurkan sokongan:</p>
+          <div class="space-y-2">
+            <div class="flex items-start gap-3 bg-slate-50 border border-slate-100 rounded-2xl p-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-sm flex items-center justify-center shrink-0">L</span>
+              <div>
+                <p class="text-sm font-bold text-slate-900" data-i18n="lahLTitle">Listen (Dengar)</p>
+                <p class="text-xs text-slate-600" data-i18n="lahLDesc">Dengar luahan mereka tanpa menghakimi.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 bg-slate-50 border border-slate-100 rounded-2xl p-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-sm flex items-center justify-center shrink-0">A</span>
+              <div>
+                <p class="text-sm font-bold text-slate-900" data-i18n="lahATitle">Ask (Tanya)</p>
+                <p class="text-xs text-slate-600" data-i18n="lahADesc">Tanya khabar dan perasaan mereka secara ikhlas.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 bg-slate-50 border border-slate-100 rounded-2xl p-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-sm flex items-center justify-center shrink-0">H</span>
+              <div>
+                <p class="text-sm font-bold text-slate-900" data-i18n="lahHTitle">Help (Bantu)</p>
+                <p class="text-xs text-slate-600" data-i18n="lahHDesc">Galakkan mereka berjumpa kaunselor sekolah atau waris.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Poster Stigma -->
+        <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900" data-i18n="posterStigmaTitle">Poster: Hapuskan Stigma</h3>
+            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full" data-i18n="tapZoom">Ketik untuk zum</span>
+          </div>
+          <button type="button" onclick="openPosterModal('assets/poster-stigma.jpg', 'Hapuskan Stigma, Anda Tidak Sendirian')"
+            class="w-full block rounded-2xl overflow-hidden border border-slate-200 cursor-pointer">
+            <img src="assets/poster-stigma.jpg" alt="Poster Hapuskan Stigma" class="w-full h-auto object-cover"
+              onerror="this.onerror=null; this.src='https://placehold.co/600x800/d1fae5/065f46?text=Poster+A%3A+Hapuskan+Stigma';" />
+          </button>
+        </article>
+      </div>
+
+      <!-- ==================== ZON B: SKOR RINGAN / SEDERHANA ==================== -->
+      <div id="tab-ringan" class="score-section hidden space-y-4 animate-fade-in">
+        <!-- 1. Latihan Pernafasan Dalam -->
+        <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 mb-2.5" data-i18n="mildBadge">
+            Intervensi Kendiri: Kaedah 10B
+          </span>
+          <h3 class="text-base font-bold text-slate-900 mb-1" data-i18n="breathTitle">1. Latihan Pernafasan Dalam</h3>
+          <p class="text-xs text-slate-500 leading-relaxed mb-3" data-i18n="breathDesc">
+            Berdiri dengan menjarakkan kaki, longlaikan tangan di sisi, pejamkan mata dan tundukkan kepala sedikit. Ulang 5 pusingan.
+          </p>
+
+          <div class="bg-gradient-to-b from-indigo-50/90 to-slate-50 border border-indigo-100 rounded-2xl p-5 flex flex-col items-center">
+            <p id="breathPhase" class="text-sm font-bold text-indigo-900 text-center min-h-[24px]" data-i18n="breathReady">Sedia untuk bermula?</p>
+            <div class="w-44 h-44 flex items-center justify-center my-3 relative">
+              <div class="absolute inset-4 rounded-full border-2 border-dashed border-indigo-200"></div>
+              <div id="breathCircle" class="breath-orb w-24 h-24 rounded-full bg-gradient-to-br from-indigo-500 to-sky-400 flex flex-col items-center justify-center text-white shadow-lg">
+                <span id="breathTimer" class="text-xl font-extrabold tracking-tight" data-i18n="btnStart">Mula</span>
+              </div>
+            </div>
+            <p id="breathCycle" class="text-xs font-semibold text-slate-500 mb-4">0 / 5</p>
+            <div class="grid grid-cols-2 gap-2.5 w-full">
+              <button type="button" id="breathBtn" onclick="toggleBreathing()"
+                class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition cursor-pointer" data-i18n="btnStartBreath">
+                Mula Bernafas
+              </button>
+              <button type="button" onclick="resetBreathing()"
+                class="py-3 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold transition cursor-pointer" data-i18n="btnReset">
+                Reset
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Relaksasi Otot -->
+        <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+          <h3 class="text-base font-bold text-slate-900 mb-1" data-i18n="muscleTitle">2. Relaksasi Otot (Duduk di Kerusi)</h3>
+          <p class="text-xs text-slate-500 mb-3" data-i18n="muscleDesc">Bantu bezakan rasa tegang dan relaks pada otot badan anda.</p>
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 text-center">
+            <div class="flex items-center justify-between mb-2">
+              <span id="muscleStepNum" class="text-xs font-bold uppercase tracking-wider text-emerald-700">1 / 11</span>
+              <span id="muscleProgressPct" class="text-xs font-semibold text-emerald-600">9%</span>
+            </div>
+            <div class="w-full h-1.5 bg-emerald-200/70 rounded-full overflow-hidden mb-3">
+              <div id="muscleProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 9%;"></div>
+            </div>
+            <p id="muscleStepText" class="text-base font-bold text-emerald-950 min-h-[56px] flex items-center justify-center px-2"></p>
+            <div class="grid grid-cols-2 gap-2.5 mt-3">
+              <button type="button" onclick="prevMuscle()" class="py-2.5 px-3 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-sm font-bold cursor-pointer" data-i18n="btnPrev">← Sebelum</button>
+              <button type="button" onclick="nextMuscle()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer" data-i18n="btnNext">Seterusnya →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Kad 10B -->
+        <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900" data-i18n="cards10bTitle">3. Kad Intervensi 10B</h3>
+            <span id="card10bCounter" class="text-xs font-semibold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">1 / 10</span>
+          </div>
+          <div class="bg-gradient-to-br from-amber-100 via-amber-50 to-yellow-100 border border-amber-200 rounded-2xl p-5 text-center text-amber-950">
+            <p id="card10bTag" class="text-xs font-extrabold uppercase tracking-wider text-amber-800"></p>
+            <p id="card10bQuote" class="text-base font-bold mt-2 mb-2 leading-snug"></p>
+            <p id="card10bDesc" class="text-xs text-amber-900/90 leading-relaxed"></p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <button type="button" onclick="prev10B()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer" data-i18n="btnPrev">← Sebelum</button>
+            <button type="button" onclick="next10B()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer" data-i18n="btnNext">Seterusnya →</button>
+          </div>
+        </article>
+
+        <!-- Poster 10B & Makanan -->
+        <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900" data-i18n="posterGuideTitle">Poster Panduan Intervensi</h3>
+            <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full" data-i18n="tapZoom">Ketik untuk zum</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="openPosterModal('assets/poster-10b.jpg', 'Reset Minda Dengan 10B')"
+              class="rounded-2xl overflow-hidden border border-slate-200 cursor-pointer">
+              <img src="assets/poster-10b.jpg" alt="Poster 10B" class="w-full h-40 object-cover"
+                onerror="this.onerror=null; this.src='https://placehold.co/600x800/e0e7ff/3730a3?text=Poster+B%3A+10B';" />
+            </button>
+            <button type="button" onclick="openPosterModal('assets/poster-makanan.jpg', 'Makanan Pengurang Stres')"
+              class="rounded-2xl overflow-hidden border border-slate-200 cursor-pointer">
+              <img src="assets/poster-makanan.jpg" alt="Poster Makanan" class="w-full h-40 object-cover"
+                onerror="this.onerror=null; this.src='https://placehold.co/600x800/fef3c7/92400e?text=Poster+C%3A+Makanan';" />
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- ==================== ZON C: SKOR TERUK / RUJUKAN & SURAT RUJUKAN ==================== -->
+      <div id="tab-teruk" class="score-section hidden space-y-4 animate-fade-in">
+
+        <!-- Amaran Khas Jika Q9 PHQ-9 Positif -->
+        <div id="q9ResultBanner" class="hidden bg-rose-600 text-white rounded-3xl p-5 shadow-lg shadow-rose-200">
+          <div class="flex items-start gap-3">
+            <span class="text-2xl shrink-0">🚨</span>
+            <div>
+              <h3 class="text-base font-extrabold" data-i18n="q9UrgentTitle">Perhatian Segera Diperlukan (Amaran Keselamatan)</h3>
+              <p class="text-xs text-rose-50 mt-1 leading-relaxed" data-i18n="q9UrgentDesc">
+                Anda menjawab mempunyai fikiran untuk mencederakan diri atau menamatkan nyawa. Sila beritahu ibu bapa/waris, kaunselor, atau hubungi talian kecemasan sekarang juga. Nyawa anda amat berharga.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kad Empati -->
+        <article class="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 rounded-3xl p-5 shadow-sm">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 mb-2.5" data-i18n="severeBadge">
+            Saranan Sokongan Profesional
+          </span>
+          <h3 class="text-lg font-extrabold text-rose-950 mb-2" data-i18n="severeTitle">Anda Tidak Perlu Hadapi Ini Sendirian.</h3>
+          <p class="text-sm text-rose-900/90 leading-relaxed mb-2" data-i18n="severeDesc">
+            Skor anda menunjukkan anda mungkin sedang melalui tekanan emosi yang berat. Kemurungan dan keresahan boleh dirawat—mendapatkan bantuan adalah langkah paling berani.
+          </p>
+        </article>
+
+        <!-- Talian Bantuan Segera -->
+        <article class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-2.5">
+          <h3 class="text-base font-bold text-slate-900 mb-1" data-i18n="hotlineTitle">Saluran Bantuan Segera</h3>
+          <a href="tel:15555" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+            <span>Talian HEAL KKM (15555)</span><span>☎</span>
+          </a>
+          <a href="tel:15999" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+            <span>Talian Kasih (15999)</span><span>☎</span>
+          </a>
+          <a href="https://www.google.com/maps/search/Klinik+Kesihatan+berdekatan" target="_blank" rel="noopener noreferrer"
+            class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition">
+            <span data-i18n="btnFindClinic">Cari Klinik Kesihatan Berdekatan</span><span>→</span>
+          </a>
+        </article>
+
+        <!-- BORANG MAKLUMAT ASAS & PERSETUJUAN WARIS UNTUK SURAT RUJUKAN -->
+        <article class="bg-white rounded-3xl p-5 shadow-sm border-2 border-indigo-100">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xl">📄</span>
+            <h3 class="text-base font-extrabold text-slate-900" data-i18n="refFormTitle">Jana Surat Rujukan Klinik / Hospital</h3>
+          </div>
+          <p class="text-xs text-slate-500 mb-4 leading-relaxed" data-i18n="refFormSubtitle">
+            Lengkapkan maklumat asas dan persetujuan ibu bapa/waris untuk menjana surat rujukan rasmi bagi penilaian lanjut oleh Pegawai Perubatan.
+          </p>
+
+          <form id="referralForm" class="space-y-3" onsubmit="generateReferralLetter(event)">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblName">Nama Penuh Remaja *</label>
+              <input type="text" id="refName" required placeholder="Contoh: Ahmad Danial bin Ali"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblAge">Umur *</label>
+                <input type="number" id="refAge" min="10" max="24" required placeholder="15"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblIc">No. MyKad (Pilihan)</label>
+                <input type="text" id="refIc" placeholder="110504-02-XXXX"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblSchool">Nama Sekolah / Institusi *</label>
+              <input type="text" id="refSchool" required placeholder="Contoh: SMK Pokok Sena"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblFacility">Rujuk Ke *</label>
+              <select id="refFacility" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Klinik Kesihatan Berdekatan (Pegawai Perubatan)">Klinik Kesihatan Berdekatan</option>
+                <option value="Jabatan Kecemasan / Klinik Psikiatri Hospital Kerajaan">Hospital Kerajaan (Klinik Psikiatri / Kecemasan)</option>
+                <option value="Unit Bimbingan & Kaunseling Sekolah">Kaunselor Sekolah</option>
+              </select>
+            </div>
+
+            <!-- Bahagian Waris & Konsent -->
+            <div class="pt-2 border-t border-slate-200 space-y-3">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-700" data-i18n="guardianSection">
+                Maklumat &amp; Persetujuan Waris (Ibu / Bapa / Penjaga)
+              </p>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblGuardianName">Nama Penuh Waris *</label>
+                <input type="text" id="refGuardianName" required placeholder="Nama ibu / bapa / penjaga"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblRelation">Hubungan *</label>
+                  <select id="refRelation" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="Ibu">Ibu</option>
+                    <option value="Bapa">Bapa</option>
+                    <option value="Penjaga Sah">Penjaga Sah</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblGuardianPhone">No. Telefon Waris *</label>
+                  <input type="tel" id="refGuardianPhone" required placeholder="01X-XXXXXXX"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+
+              <!-- Kotak Persetujuan Waris -->
+              <label class="flex items-start gap-2.5 bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3 cursor-pointer">
+                <input type="checkbox" id="refConsent" required class="mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 shrink-0" />
+                <span class="text-xs text-slate-700 leading-relaxed" data-i18n="consentText">
+                  Saya selaku ibu/bapa/penjaga sah mengakui telah dimaklumkan mengenai keputusan saringan ini dan memberi persetujuan untuk anak/jagaan saya dirujuk ke Klinik Kesihatan atau Hospital bagi penilaian serta rawatan lanjut.
+                </span>
+              </label>
+            </div>
+
+            <button type="submit"
+              class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition cursor-pointer" data-i18n="btnGenerateLetter">
+              Jana Surat Rujukan Rasmi
+            </button>
+          </form>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL SURAT RUJUKAN RASMI (SEDIA CETAK) ==================== -->
+  <div id="letterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-3 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl my-auto animate-fade-in">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 no-print">
+        <h4 class="text-sm font-extrabold text-slate-900" data-i18n="letterModalTitle">Pratonton Surat Rujukan</h4>
+        <button type="button" onclick="closeLetterModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <!-- Kandungan Surat Yang Akan Dicetak -->
+      <div id="printableLetter" class="p-6 text-slate-800 text-xs leading-relaxed max-h-[68vh] overflow-y-auto bg-white">
+        <!-- Diisi secara dinamik oleh JavaScript -->
+      </div>
+
+      <!-- Butang Cetak & Salin -->
+      <div class="grid grid-cols-2 gap-2.5 p-4 border-t border-slate-100 bg-slate-50 no-print">
+        <button type="button" onclick="window.print()"
+          class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer" data-i18n="btnPrintLetter">
+          🖨 Cetak / Simpan PDF
+        </button>
+        <button type="button" onclick="copyLetterText()"
+          class="py-3 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer" data-i18n="btnCopyLetter">
+          📋 Salin Teks Surat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ZUM POSTER ==================== -->
+  <div id="posterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 no-print" onclick="closePosterModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl animate-fade-in" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+        <h4 id="posterModalTitle" class="text-sm font-bold text-slate-900 truncate pr-2">Poster</h4>
+        <button type="button" onclick="closePosterModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+      <div class="p-3 bg-slate-50 max-h-[75vh] overflow-y-auto">
+        <img id="posterModalImg" src="" alt="Poster" class="w-full h-auto rounded-2xl" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== KOTAK MESEJ TOAST (PENGGANTI ALERT) ==================== -->
+  <div id="appToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] bg-slate-900 text-white px-4 py-3.5 rounded-2xl shadow-xl text-xs leading-relaxed no-print">
+    <div class="flex items-start justify-between gap-3">
+      <p id="appToastMsg" class="font-medium"></p>
+      <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white font-bold shrink-0 cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- ==================== SKRIP LOGIK APLIKASI & TERJEMAHAN 4 BAHASA ==================== -->
+  <script>
+    // =========================================================================
+    // 1. KAMUS TERJEMAHAN 4 BAHASA UTAMA MALAYSIA (BM, EN, ZH, TA)
+    // =========================================================================
+    const i18n = {
+      ms: {
+        welcomeBadge: 'Ruang Selamat Remaja • KKM',
+        welcomeSubtitle: 'Semak vibe minda anda dalam 2 minit. Dapatkan tip santai atau bantuan selamat tanpa stigma.',
+        moodPrompt: 'Bagaimana perasaan anda hari ini?',
+        moodHappy: 'Gembira', moodOkay: 'Biasa', moodAnxious: 'Resah', moodSad: 'Murung',
+        moodMsgHappy: 'Mantap! Teruskan aura positif anda hari ini.',
+        moodMsgOkay: 'Hari yang tenang juga satu nikmat. Jom semak minda sekejap!',
+        moodMsgAnxious: 'Tarik nafas perlahan ya. Mari kita semak tahap keresahan anda.',
+        moodMsgSad: 'Tidak mengapa untuk rasa sedih. Kami di sini untuk bantu anda.',
+        featPrivate: 'Rahsia & Selamat', featFast: 'Cepat (2 Minit)', featSupport: 'Tiada Stigma',
+        btnStartScreen: 'Mula Saringan Kendiri',
+        btnExplore: 'Teroka Zon Relaksasi & Tip 10B',
+        btnBackHome: '← Utama', btnRetake: 'Ulang Saringan',
+        stage1Badge: 'Tahap 1: Saringan Awal',
+        stage1Title: 'Saringan Awal (GAD-2 & Whooley)',
+        stage1Sub: 'Jawab 4 soalan ringkas ini mengikut perasaan anda kebelakangan ini.',
+        stage2Badge: 'Tahap 2: Saringan Lanjutan',
+        stage2Title: 'Penilaian Lanjutan Diperlukan',
+        stage2Sub: 'Berdasarkan jawapan awal anda, sila lengkapkan soalan berikut untuk penilaian yang lebih tepat.',
+        btnCheckResult: 'Teruskan / Semak Keputusan →',
+        btnFinishScreen: 'Lihat Keputusan & Intervensi →',
+        gadHeader: 'Bahagian Keresahan (Dalam tempoh 2 minggu lepas)',
+        whooleyHeader: 'Bahagian Emosi / Kemurungan (Dalam tempoh 1 bulan lepas)',
+        phqHeader: 'Saringan PHQ-9 (Dalam tempoh 2 minggu lepas)',
+        gad7Header: 'Saringan Lanjutan GAD-7 (Dalam tempoh 2 minggu lepas)',
+        freqOpts: ['Tidak Pernah (0)', 'Beberapa Hari (1)', 'Lebih Separuh Masa (2)', 'Hampir Setiap Hari (3)'],
+        yesNoOpts: ['Tidak', 'Ya'],
+        gadQuestions: [
+          'Berasa gemuruh, bimbang atau gelisah',
+          'Tidak dapat menghentikan atau mengawal kebimbangan',
+          'Terlalu risau tentang pelbagai perkara',
+          'Sukar untuk bertenang (relaks)',
+          'Terlalu gelisah sehingga sukar untuk duduk diam',
+          'Mudah menjadi marah atau tersinggung',
+          'Berasa takut seolah-olah sesuatu yang buruk akan berlaku'
+        ],
+        whooleyQuestions: [
+          'Dalam sebulan yang lepas, adakah anda sering terganggu dengan perasaan sedih, murung, atau putus asa?',
+          'Dalam sebulan yang lepas, adakah anda sering terganggu dengan kurang minat atau keseronokan dalam melakukan sesuatu?'
+        ],
+        phqQuestions: [
+          'Sedikit minat atau keseronokan dalam melakukan perkara-perkara',
+          'Berasa murung, sedih atau tiada harapan',
+          'Masalah untuk tidur, tidur lena atau tidur terlalu banyak',
+          'Berasa letih atau mempunyai sedikit tenaga',
+          'Kurang selera makan atau makan terlalu banyak',
+          'Berasa buruk tentang diri sendiri — atau berasa anda seorang yang gagal',
+          'Masalah menumpukan perhatian pada sesuatu (seperti membaca atau belajar)',
+          'Bergerak/bercakap terlalu perlahan, atau terlalu resah dan gelisah',
+          'Fikiran bahawa lebih baik anda mati, atau mencederakan diri sendiri dalam apa jua cara'
+        ],
+        q9AlertTitle: 'Kami Prihatin Tentang Keselamatan Anda',
+        q9AlertBody: 'Jawapan anda menunjukkan anda mungkin sedang melalui detik yang sangat sukar. Anda tidak bersendirian—kami akan bantu sediakan saluran sokongan segera dan surat rujukan.',
+        callHealNow: 'Hubungi Talian HEAL 15555 Sekarang',
+        q9UrgentTitle: 'Perhatian Segera Diperlukan (Amaran Keselamatan)',
+        q9UrgentDesc: 'Anda menjawab mempunyai fikiran untuk mencederakan diri atau menamatkan nyawa. Sila beritahu ibu bapa/waris, kaunselor, atau hubungi talian kecemasan sekarang juga.',
+        summaryTitle: 'Ringkasan Keputusan Saringan Anda',
+        tabNormal: 'Normal', tabMild: 'Ringan / Sederhana', tabSevere: 'Perlu Rujukan',
+        normalBadge: 'Status: Baik & Terkawal',
+        normalTitle: 'Tahniah! Teruskan Jaga Minda Anda',
+        normalDesc: 'Kesihatan mental yang baik membantu anda menikmati kehidupan, berdaya tindak terhadap stres harian, dan membina hubungan yang positif.',
+        habitsTitle: '4 Amalan Minda Sihat Remaja',
+        habit1Title: 'Beriadah', habit1Desc: 'Luangkan masa untuk hobi dan aktiviti luar.',
+        habit2Title: 'Bebas Rokok', habit2Desc: 'Jauhi rokok dan vape untuk kesihatan emosi.',
+        habit3Title: 'Makan Sihat', habit3Desc: 'Ambil buah, sayur, ikan, kekacang & bijiran.',
+        habit4Title: 'Kongsi Masalah', habit4Desc: 'Berbual dengan keluarga, rakan atau guru.',
+        lahTitle: 'Bantu Rakan dengan Kaedah "LAH"',
+        lahSubtitle: 'Jika rakan kelihatan murung atau resah, hulurkan sokongan:',
+        lahLTitle: 'Listen (Dengar)', lahLDesc: 'Dengar luahan mereka tanpa menghakimi.',
+        lahATitle: 'Ask (Tanya)', lahADesc: 'Tanya khabar dan perasaan mereka secara ikhlas.',
+        lahHTitle: 'Help (Bantu)', lahHDesc: 'Galakkan mereka berjumpa kaunselor sekolah atau waris.',
+        posterStigmaTitle: 'Poster: Hapuskan Stigma', tapZoom: 'Ketik untuk zum',
+        mildBadge: 'Intervensi Kendiri: Kaedah 10B',
+        breathTitle: '1. Latihan Pernafasan Dalam',
+        breathDesc: 'Berdiri dengan menjarakkan kaki, longlaikan tangan di sisi, pejamkan mata. Ulang 5 pusingan.',
+        breathReady: 'Sedia untuk bermula?', btnStart: 'Mula', btnStartBreath: 'Mula Bernafas', btnReset: 'Reset',
+        breathIn: 'Tarik nafas dalam melalui hidung...', breathHold: 'Tahan nafas dengan tenang...', breathOut: 'Hembus perlahan melalui hidung...', breathDone: 'Syabas! Buka mata anda perlahan-lahan.',
+        muscleTitle: '2. Relaksasi Otot (Duduk di Kerusi)', muscleDesc: 'Bantu bezakan rasa tegang dan relaks pada otot badan anda.',
+        btnPrev: '← Sebelum', btnNext: 'Seterusnya →',
+        cards10bTitle: '3. Kad Intervensi 10B', posterGuideTitle: 'Poster Panduan Intervensi',
+        severeBadge: 'Saranan Sokongan Profesional', severeTitle: 'Anda Tidak Perlu Hadapi Ini Sendirian.',
+        severeDesc: 'Skor anda menunjukkan anda mungkin sedang melalui tekanan emosi yang berat. Kemurungan dan keresahan boleh dirawat—mendapatkan bantuan adalah langkah paling berani.',
+        hotlineTitle: 'Saluran Bantuan Segera', btnFindClinic: 'Cari Klinik Kesihatan Berdekatan',
+        refFormTitle: 'Jana Surat Rujukan Klinik / Hospital',
+        refFormSubtitle: 'Lengkapkan maklumat asas dan persetujuan ibu bapa/waris untuk menjana surat rujukan rasmi bagi penilaian lanjut.',
+        lblName: 'Nama Penuh Remaja *', lblAge: 'Umur *', lblIc: 'No. MyKad (Pilihan)', lblSchool: 'Nama Sekolah / Institusi *',
+        lblFacility: 'Rujuk Ke *', guardianSection: 'Maklumat & Persetujuan Waris (Ibu / Bapa / Penjaga)',
+        lblGuardianName: 'Nama Penuh Waris *', lblRelation: 'Hubungan *', lblGuardianPhone: 'No. Telefon Waris *',
+        consentText: 'Saya selaku ibu/bapa/penjaga sah mengakui telah dimaklumkan mengenai keputusan saringan ini dan memberi persetujuan untuk anak/jagaan saya dirujuk ke Klinik Kesihatan atau Hospital bagi penilaian lanjut.',
+        btnGenerateLetter: 'Jana Surat Rujukan Rasmi', letterModalTitle: 'Pratonton Surat Rujukan',
+        btnPrintLetter: '🖨 Cetak / Simpan PDF', btnCopyLetter: '📋 Salin Teks Surat',
+        errAnswerAll: 'Sila jawab semua soalan sebelum meneruskan.',
+        toastCopied: 'Teks surat rujukan berjaya disalin!'
+      },
+      en: {
+        welcomeBadge: 'Youth Safe Space • MOH Malaysia',
+        welcomeSubtitle: 'Check your mind vibe in 2 minutes. Get chill coping tips or safe, stigma-free support.',
+        moodPrompt: 'How are you feeling today?',
+        moodHappy: 'Happy', moodOkay: 'Okay', moodAnxious: 'Anxious', moodSad: 'Down',
+        moodMsgHappy: 'Awesome! Keep that positive energy going today.',
+        moodMsgOkay: 'A calm day is a good day. Let’s do a quick check-in!',
+        moodMsgAnxious: 'Take a slow breath. Let’s check your anxiety level together.',
+        moodMsgSad: 'It’s okay to feel down. We are here to support you.',
+        featPrivate: 'Private & Safe', featFast: 'Quick (2 Mins)', featSupport: 'Stigma-Free',
+        btnStartScreen: 'Start Self-Screening',
+        btnExplore: 'Explore Chill Zone & 10B Tips',
+        btnBackHome: '← Home', btnRetake: 'Retake Screening',
+        stage1Badge: 'Stage 1: Initial Screening',
+        stage1Title: 'Quick Screen (GAD-2 & Whooley)',
+        stage1Sub: 'Answer these 4 quick questions honestly based on how you have felt recently.',
+        stage2Badge: 'Stage 2: Follow-up Assessment',
+        stage2Title: 'Further Assessment Needed',
+        stage2Sub: 'Based on your initial answers, please complete the following questions for an accurate result.',
+        btnCheckResult: 'Continue / Check Result →',
+        btnFinishScreen: 'View Result & Interventions →',
+        gadHeader: 'Anxiety Section (Over the last 2 weeks)',
+        whooleyHeader: 'Mood / Depression Section (During the past month)',
+        phqHeader: 'PHQ-9 Depression Scale (Over the last 2 weeks)',
+        gad7Header: 'GAD-7 Anxiety Scale (Over the last 2 weeks)',
+        freqOpts: ['Not at all (0)', 'Several days (1)', 'More than half the days (2)', 'Nearly every day (3)'],
+        yesNoOpts: ['No', 'Yes'],
+        gadQuestions: [
+          'Feeling nervous, anxious, or on edge',
+          'Not being able to stop or control worrying',
+          'Worrying too much about different things',
+          'Trouble relaxing',
+          'Being so restless that it is hard to sit still',
+          'Becoming easily annoyed or irritable',
+          'Feeling afraid, as if something awful might happen'
+        ],
+        whooleyQuestions: [
+          'During the past month, have you often been bothered by feeling down, depressed, or hopeless?',
+          'During the past month, have you often been bothered by having little interest or pleasure in doing things?'
+        ],
+        phqQuestions: [
+          'Little interest or pleasure in doing things',
+          'Feeling down, depressed, or hopeless',
+          'Trouble falling or staying asleep, or sleeping too much',
+          'Feeling tired or having little energy',
+          'Poor appetite or overeating',
+          'Feeling bad about yourself — or that you are a failure',
+          'Trouble concentrating on things (such as reading or studying)',
+          'Moving/speaking noticeably slowly, or being fidgety and restless',
+          'Thoughts that you would be better off dead, or of hurting yourself in some way'
+        ],
+        q9AlertTitle: 'We Care About Your Safety',
+        q9AlertBody: 'Your answer suggests you may be going through a very difficult time. You are not alone—we will provide immediate help channels and a referral letter next.',
+        callHealNow: 'Call HEAL Helpline 15555 Now',
+        q9UrgentTitle: 'Immediate Attention Needed (Safety Alert)',
+        q9UrgentDesc: 'You indicated having thoughts of self-harm or suicide. Please tell a parent/guardian, counselor, or call an emergency helpline right away. Your life matters.',
+        summaryTitle: 'Your Screening Summary',
+        tabNormal: 'Normal', tabMild: 'Mild / Moderate', tabSevere: 'Referral Needed',
+        normalBadge: 'Status: Good & Balanced',
+        normalTitle: 'Great Job! Keep Nurturing Your Mind',
+        normalDesc: 'Good mental health helps you enjoy life, cope with daily stress, and build healthy relationships.',
+        habitsTitle: '4 Healthy Mind Habits for Teens',
+        habit1Title: 'Recreation', habit1Desc: 'Make time for hobbies and outdoor fun.',
+        habit2Title: 'Smoke-Free', habit2Desc: 'Stay away from cigarettes and vapes.',
+        habit3Title: 'Eat Healthy', habit3Desc: 'Enjoy fruits, veggies, fish, nuts & wholegrains.',
+        habit4Title: 'Share Feelings', habit4Desc: 'Talk with trusted family, friends or teachers.',
+        lahTitle: 'Support a Friend with "LAH"',
+        lahSubtitle: 'If a friend seems down or anxious, reach out:',
+        lahLTitle: 'Listen', lahLDesc: 'Listen to them calmly without judging.',
+        lahATitle: 'Ask', lahADesc: 'Ask sincerely how they are feeling.',
+        lahHTitle: 'Help', lahHDesc: 'Encourage them to see a school counselor or trusted adult.',
+        posterStigmaTitle: 'Poster: End Stigma', tapZoom: 'Tap to zoom',
+        mildBadge: 'Self-Care: 10B Method',
+        breathTitle: '1. Deep Breathing Exercise',
+        breathDesc: 'Stand comfortably, relax your arms, close your eyes gently. Repeat for 5 cycles.',
+        breathReady: 'Ready to begin?', btnStart: 'Start', btnStartBreath: 'Start Breathing', btnReset: 'Reset',
+        breathIn: 'Breathe in deeply through your nose...', breathHold: 'Hold your breath gently...', breathOut: 'Exhale slowly through your nose...', breathDone: 'Well done! Open your eyes slowly.',
+        muscleTitle: '2. Muscle Relaxation (Seated)', muscleDesc: 'Learn to release muscle tension step by step.',
+        btnPrev: '← Prev', btnNext: 'Next →',
+        cards10bTitle: '3. 10B Coping Cards', posterGuideTitle: 'Self-Care Posters',
+        severeBadge: 'Professional Support Recommended', severeTitle: 'You Don’t Have to Face This Alone.',
+        severeDesc: 'Your score indicates significant emotional distress. Depression and anxiety are treatable—reaching out is a brave step.',
+        hotlineTitle: 'Immediate Helplines', btnFindClinic: 'Find Nearest Health Clinic',
+        refFormTitle: 'Generate Clinic / Hospital Referral Letter',
+        refFormSubtitle: 'Fill in basic details and parent/guardian consent to generate an official referral letter for medical evaluation.',
+        lblName: 'Teen Full Name *', lblAge: 'Age *', lblIc: 'MyKad No. (Optional)', lblSchool: 'School / Institution *',
+        lblFacility: 'Refer To *', guardianSection: 'Parent / Guardian Details & Consent',
+        lblGuardianName: 'Guardian Full Name *', lblRelation: 'Relationship *', lblGuardianPhone: 'Guardian Phone No. *',
+        consentText: 'As the legal parent/guardian, I acknowledge being informed of this screening result and consent for my child/ward to be referred to a Health Clinic or Hospital for further evaluation.',
+        btnGenerateLetter: 'Generate Official Referral Letter', letterModalTitle: 'Referral Letter Preview',
+        btnPrintLetter: '🖨 Print / Save PDF', btnCopyLetter: '📋 Copy Letter Text',
+        errAnswerAll: 'Please answer all questions before continuing.',
+        toastCopied: 'Referral letter text copied!'
+      },
+      zh: {
+        welcomeBadge: '青少年心理安全空间 • 马来西亚卫生部',
+        welcomeSubtitle: '2分钟快速检测心理状态。获取轻松减压贴士或安全无偏见的支持。',
+        moodPrompt: '你今天感觉怎么样？',
+        moodHappy: '开心', moodOkay: '一般', moodAnxious: '焦虑', moodSad: '低落',
+        moodMsgHappy: '太棒了！继续保持今天的满满正能量。',
+        moodMsgOkay: '平静的一天也很好。来简单检测一下心情吧！',
+        moodMsgAnxious: '深呼吸，放轻松。让我们一起了解你的焦虑程度。',
+        moodMsgSad: '感到难过没关系。我们在这里陪伴和支持你。',
+        featPrivate: '隐私安全', featFast: '快速 (2分钟)', featSupport: '零偏见',
+        btnStartScreen: '开始心理自测',
+        btnExplore: '探索放松专区与 10B 贴士',
+        btnBackHome: '← 首页', btnRetake: '重新检测',
+        stage1Badge: '第一阶段：初步筛查',
+        stage1Title: '初步筛查 (GAD-2 与 Whooley)',
+        stage1Sub: '请根据你近期的真实感受回答以下4个简短问题。',
+        stage2Badge: '第二阶段：进一步评估',
+        stage2Title: '需要进一步评估',
+        stage2Sub: '根据你的初步回答，请完成以下问题以获得更准确的建议。',
+        btnCheckResult: '继续 / 查看结果 →',
+        btnFinishScreen: '查看结果与建议 →',
+        gadHeader: '焦虑部分（过去两周内）',
+        whooleyHeader: '情绪/抑郁部分（过去一个月内）',
+        phqHeader: 'PHQ-9 抑郁筛查（过去两周内）',
+        gad7Header: 'GAD-7 焦虑筛查（过去两周内）',
+        freqOpts: ['完全没有 (0)', '有几天 (1)', '超过一半天数 (2)', '几乎每天 (3)'],
+        yesNoOpts: ['否', '是'],
+        gadQuestions: [
+          '感到紧张、焦虑或坐立不安',
+          '无法停止或控制担忧',
+          '对各种事情担忧过多',
+          '很难放松下来',
+          '由于不安而无法静坐',
+          '变得容易烦恼或易怒',
+          '感到害怕，好像会发生可怕的事情'
+        ],
+        whooleyQuestions: [
+          '在过去一个月里，你是否经常因感到情绪低落、抑郁或绝望而困扰？',
+          '在过去一个月里，你是否经常因对做事缺乏兴趣或乐趣而困扰？'
+        ],
+        phqQuestions: [
+          '做事提不起劲或没有兴趣',
+          '感到心情低落、沮丧或绝望',
+          '入睡困难、睡不安稳或睡眠过多',
+          '感觉疲倦或没有活力',
+          '食欲不振或吃太多',
+          '觉得自己很糟糕，或觉得自己是个失败者',
+          '难以集中注意力（例如阅读或学习时）',
+          '动作或说话明显变慢，或烦躁坐立不安',
+          '有不如死掉或以某种方式伤害自己的念头'
+        ],
+        q9AlertTitle: '我们非常关心你的安全',
+        q9AlertBody: '你的回答显示你正经历非常艰难的时刻。你并不孤单——接下来我们将为你提供紧急求助渠道及转介信。',
+        callHealNow: '立即拨打 HEAL 热线 15555',
+        q9UrgentTitle: '需要立即关注（安全警报）',
+        q9UrgentDesc: '你表示有自伤或轻生的念头。请立即告诉父母/监护人、辅导老师，或拨打紧急求助热线。你的生命非常宝贵。',
+        summaryTitle: '你的筛查结果摘要',
+        tabNormal: '正常', tabMild: '轻度 / 中度', tabSevere: '需要转介',
+        normalBadge: '状态：良好与稳定',
+        normalTitle: '太棒了！继续保持心理健康',
+        normalDesc: '良好的心理健康帮助你享受生活、应对日常压力并建立积极的人际关系。',
+        habitsTitle: '青少年4大心理健康习惯',
+        habit1Title: '休闲活动', habit1Desc: '抽时间进行爱好和户外活动。',
+        habit2Title: '远离烟草', habit2Desc: '远离香烟与电子烟，守护身心。',
+        habit3Title: '健康饮食', habit3Desc: '多吃蔬果、鱼类、坚果和全谷物。',
+        habit4Title: '倾诉分享', habit4Desc: '与信任的家人、朋友或老师交流。',
+        lahTitle: '用 "LAH" 方法帮助朋友',
+        lahSubtitle: '如果朋友看起来低落或焦虑，伸出援手：',
+        lahLTitle: 'Listen (倾听)', lahLDesc: '耐心倾听，不加评判。',
+        lahATitle: 'Ask (关心)', lahADesc: '真诚询问他们的近况与感受。',
+        lahHTitle: 'Help (协助)', lahHDesc: '鼓励他们寻求学校辅导员或家长帮助。',
+        posterStigmaTitle: '海报：消除偏见', tapZoom: '点击放大',
+        mildBadge: '自我调适：10B 方法',
+        breathTitle: '1. 深呼吸放松练习',
+        breathDesc: '站立放松双臂，轻闭双眼。重复5个回合。',
+        breathReady: '准备好开始了吗？', btnStart: '开始', btnStartBreath: '开始呼吸', btnReset: '重置',
+        breathIn: '用鼻子深深吸气...', breathHold: '平静地屏住呼吸...', breathOut: '用鼻子缓慢呼气...', breathDone: '做得好！请慢慢睁开眼睛。',
+        muscleTitle: '2. 肌肉放松练习（坐姿）', muscleDesc: '一步步释放身体肌肉的紧绷感。',
+        btnPrev: '← 上一步', btnNext: '下一步 →',
+        cards10bTitle: '3. 10B 心理调适卡片', posterGuideTitle: '自我调适海报',
+        severeBadge: '建议寻求专业支持', severeTitle: '你不必独自面对这一切。',
+        severeDesc: '你的分数显示你可能正承受较大的情绪压力。抑郁和焦虑是可以治疗的——寻求帮助是最勇敢的一步。',
+        hotlineTitle: '紧急求助热线', btnFindClinic: '查找附近的政府诊所',
+        refFormTitle: '生成诊所 / 医院转介信',
+        refFormSubtitle: '填写基本信息及家长/监护人同意书，即可生成正式转介信供医生评估。',
+        lblName: '青少年全名 *', lblAge: '年龄 *', lblIc: '身份证号码（选填）', lblSchool: '学校 / 机构名称 *',
+        lblFacility: '转介至 *', guardianSection: '家长 / 监护人信息与同意书',
+        lblGuardianName: '监护人全名 *', lblRelation: '关系 *', lblGuardianPhone: '监护人电话 *',
+        consentText: '本人作为合法父母/监护人，确认已知悉此筛查结果，并同意让孩子/受监护人转介至政府诊所或医院接受进一步评估。',
+        btnGenerateLetter: '生成正式转介信', letterModalTitle: '转介信预览',
+        btnPrintLetter: '🖨 打印 / 保存 PDF', btnCopyLetter: '📋 复制信件文本',
+        errAnswerAll: '请在继续前回答所有问题。',
+        toastCopied: '转介信内容已复制！'
+      },
+      ta: {
+        welcomeBadge: 'இளைஞர் பாதுகாப்பான தளம் • KKM',
+        welcomeSubtitle: '2 நிமிடங்களில் உங்கள் மனநிலையை அறியுங்கள். எளிய ஆலோசனைகள் மற்றும் பாதுகாப்பான உதவியைப் பெறுங்கள்.',
+        moodPrompt: 'இன்று நீங்கள் எப்படி உணர்கிறீர்கள்?',
+        moodHappy: 'மகிழ்ச்சி', moodOkay: 'சாதாரணம்', moodAnxious: 'பதட்டம்', moodSad: 'சோகம்',
+        moodMsgHappy: 'அருமை! இந்த நேர்மறை ஆற்றலைத் தொடருங்கள்.',
+        moodMsgOkay: 'அமைதியான நாளும் நல்லதே. விரைவான பரிசோதனை செய்வோம்!',
+        moodMsgAnxious: 'மெதுவாக மூச்சு விடுங்கள். உங்கள் பதட்ட நிலையைச் சரிபார்ப்போம்.',
+        moodMsgSad: 'சோகமாக உணர்வது இயல்பு. உங்களுக்கு உதவ நாங்கள் இருக்கிறோம்.',
+        featPrivate: 'ரகசியம் & பாதுகாப்பு', featFast: 'விரைவு (2 நிமிடம்)', featSupport: 'தயக்கமின்றி',
+        btnStartScreen: 'சுய பரிசோதனையைத் தொடங்கு',
+        btnExplore: 'ஓய்வு மற்றும் 10B குறிப்புகள்',
+        btnBackHome: '← முகப்பு', btnRetake: 'மீண்டும் பரிசோதி',
+        stage1Badge: 'நிலை 1: ஆரம்ப பரிசோதனை',
+        stage1Title: 'ஆரம்ப பரிசோதனை (GAD-2 & Whooley)',
+        stage1Sub: 'சமீபத்திய உங்கள் உணர்வுகளின் அடிப்படையில் இந்த 4 கேள்விகளுக்குப் பதிலளிக்கவும்.',
+        stage2Badge: 'நிலை 2: தொடர் மதிப்பீடு',
+        stage2Title: 'மேலதிக மதிப்பீடு தேவை',
+        stage2Sub: 'உங்கள் ஆரம்ப பதில்களின் அடிப்படையில், துல்லியமான முடிவுக்கு கீழ்க்காணும் கேள்விகளைப் பூர்த்தி செய்யவும்.',
+        btnCheckResult: 'தொடரவும் / முடிவைக் காண்க →',
+        btnFinishScreen: 'முடிவு & ஆலோசனையைக் காண்க →',
+        gadHeader: 'பதட்டப் பகுதி (கடந்த 2 வாரங்களில்)',
+        whooleyHeader: 'மனச்சோர்வுப் பகுதி (கடந்த 1 மாதத்தில்)',
+        phqHeader: 'PHQ-9 மனச்சோர்வு பரிசோதனை (கடந்த 2 வாரங்களில்)',
+        gad7Header: 'GAD-7 பதட்டப் பரிசோதனை (கடந்த 2 வாரங்களில்)',
+        freqOpts: ['ஒருபோதும் இல்லை (0)', 'சில நாட்கள் (1)', 'பாதிக்கும் மேற்பட்ட நாட்கள் (2)', 'கிட்டத்தட்ட தினமும் (3)'],
+        yesNoOpts: ['இல்லை', 'ஆம்'],
+        gadQuestions: [
+          'பதட்டம், கவலை அல்லது அமைதியின்மையை உணர்தல்',
+          'கவலையை நிறுத்தவோ கட்டுப்படுத்தவோ முடியாமை',
+          'பல்வேறு விஷயங்களைப் பற்றி அதிகமாகக் கவலைப்படுதல்',
+          'ஓய்வெடுக்க சிரமப்படுதல்',
+          'அமைதியாக அமர முடியாத அளவிற்குத் தவிப்பு',
+          'எளிதில் கோபப்படுதல் அல்லது எரிச்சலடைதல்',
+          'ஏதோ மோசமானது நடக்கப்போவது போல் பயப்படுதல்'
+        ],
+        whooleyQuestions: [
+          'கடந்த ஒரு மாதத்தில், நீங்கள் அடிக்கடி சோகம், மனச்சோர்வு அல்லது நம்பிக்கையின்மையால் பாதிக்கப்பட்டீர்களா?',
+          'கடந்த ஒரு மாதத்தில், செயல்களில் ஆர்வம் அல்லது மகிழ்ச்சி குறைந்ததால் அடிக்கடி பாதிக்கப்பட்டீர்களா?'
+        ],
+        phqQuestions: [
+          'செயல்களைச் செய்வதில் குறைந்த ஆர்வம் அல்லது மகிழ்ச்சி',
+          'சோகம், மனச்சோர்வு அல்லது நம்பிக்கையின்மையை உணர்தல்',
+          'தூங்குவதில் சிரமம் அல்லது அதிகமாகத் தூங்குதல்',
+          'சோர்வு அல்லது ஆற்றல் குறைவாக உணர்தல்',
+          'பசியின்மை அல்லது அதிகமாக உண்ணுதல்',
+          'உங்களைப் பற்றித் தாழ்வாக அல்லது தோல்வியுற்றவராக உணர்தல்',
+          'கவனம் செலுத்துவதில் சிரமம் (படிப்பது போன்றவை)',
+          'மிக மெதுவாகப் பேசுதல்/நகருதல் அல்லது மிகவும் அமைதியற்று இருத்தல்',
+          'இறந்துவிடுவது நல்லது அல்லது உங்களை நீங்களே காயப்படுத்திக்கொள்ளும் எண்ணங்கள்'
+        ],
+        q9AlertTitle: 'உங்கள் பாதுகாப்பில் நாங்கள் அக்கறை கொண்டுள்ளோம்',
+        q9AlertBody: 'நீங்கள் மிகக் கடினமான சூழலில் இருப்பதை உங்கள் பதில் காட்டுகிறது. நீங்கள் தனியாக இல்லை—உடனடி உதவி மற்றும் பரிந்துரைக் கடிதத்தை அடுத்து வழங்குவோம்.',
+        callHealNow: 'HEAL உதவி எண் 15555-ஐ அழைக்கவும்',
+        q9UrgentTitle: 'உடனடி கவனம் தேவை (பாதுகாப்பு எச்சரிக்கை)',
+        q9UrgentDesc: 'சுய-தீங்கு எண்ணங்கள் இருப்பதாகப் பதிலளித்துள்ளீர்கள். தயவுசெய்து பெற்றோர், ஆலோசகர் அல்லது அவசர உதவி எண்ணை உடனடியாகத் தொடர்பு கொள்ளவும்.',
+        summaryTitle: 'உங்கள் பரிசோதனை முடிவுச் சுருக்கம்',
+        tabNormal: 'சாதாரணம்', tabMild: 'லேசான / நடுத்தர', tabSevere: 'பரிந்துரை தேவை',
+        normalBadge: 'நிலை: நன்று & சீரானது',
+        normalTitle: 'வாழ்த்துகள்! உங்கள் மனநலத்தைப் பேணுங்கள்',
+        normalDesc: 'நல்ல மனநலம் வாழ்க்கையை ரசிக்கவும், அன்றாட அழுத்தத்தைச் சமாளிக்கவும் உதவுகிறது.',
+        habitsTitle: 'இளைஞர்களுக்கான 4 நல்ல மனநலப் பழக்கங்கள்',
+        habit1Title: 'பொழுதுபோக்கு', habit1Desc: 'விளையாட்டு மற்றும் வெளிப்புறச் செயல்களில் ஈடுபடுங்கள்.',
+        habit2Title: 'புகையிலை தவிர்த்தல்', habit2Desc: 'சிகரெட் மற்றும் வேப் ஆகியவற்றைத் தவிருங்கள்.',
+        habit3Title: 'சத்தான உணவு', habit3Desc: 'பழங்கள், காய்கறிகள், மீன், பருப்பு வகைகள் உண்ணுங்கள்.',
+        habit4Title: 'பகிர்ந்து கொள்ளுங்கள்', habit4Desc: 'நம்பிக்கையான குடும்பம் அல்லது நண்பர்களிடம் பேசுங்கள்.',
+        lahTitle: 'நண்பருக்கு "LAH" மூலம் உதவுங்கள்',
+        lahSubtitle: 'நண்பர் சோகமாகத் தெரிந்தால் ஆதரவு அளியுங்கள்:',
+        lahLTitle: 'Listen (கேளுங்கள்)', lahLDesc: 'தீர்ப்பளிக்காமல் அமைதியாகக் கேளுங்கள்.',
+        lahATitle: 'Ask (கேளுங்கள்)', lahADesc: 'அவர்களின் நலத்தை உண்மையாக விசாரியுங்கள்.',
+        lahHTitle: 'Help (உதவுங்கள்)', lahHDesc: 'பள்ளி ஆலோசகர் அல்லது பெரியவர்களை அணுக ஊக்குவியுங்கள்.',
+        posterStigmaTitle: 'சுவரொட்டி: தயக்கத்தை ஒழிப்போம்', tapZoom: 'பெரிதாக்கத் தொடவும்',
+        mildBadge: 'சுய பராமரிப்பு: 10B முறை',
+        breathTitle: '1. ஆழ்ந்த சுவாசப் பயிற்சி',
+        breathDesc: 'தளர்வாக நின்று, கண்களை மூடி 5 முறை மீண்டும் செய்யவும்.',
+        breathReady: 'தொடங்கத் தயாரா?', btnStart: 'தொடங்கு', btnStartBreath: 'சுவாசிக்கத் தொடங்கு', btnReset: 'மீட்டமை',
+        breathIn: 'மூக்கின் வழியாக ஆழமாக மூச்சை உள்ளிழுக்கவும்...', breathHold: 'அமைதியாக மூச்சைப் பிடிக்கவும்...', breathOut: 'மெதுவாக மூச்சை வெளிவிடவும்...', breathDone: 'அருமை! கண்களை மெதுவாகத் திறக்கவும்.',
+        muscleTitle: '2. தசை தளர்வுப் பயிற்சி', muscleDesc: 'உடல் தசைகளின் இறுக்கத்தைப் படிப்படியாகத் தளர்த்துங்கள்.',
+        btnPrev: '← முந்தைய', btnNext: 'அடுத்தது →',
+        cards10bTitle: '3. 10B மனநல அட்டைகள்', posterGuideTitle: 'வழிகாட்டி சுவரொட்டிகள்',
+        severeBadge: 'நிபுணர் ஆதரவு பரிந்துரைக்கப்படுகிறது', severeTitle: 'இதை நீங்கள் தனியாக எதிர்கொள்ளத் தேவையில்லை.',
+        severeDesc: 'உங்கள் மதிப்பெண் அதிக மன அழுத்தத்தைக் காட்டுகிறது. மனச்சோர்வு மற்றும் பதட்டம் குணப்படுத்தக்கூடியவை—உதவி கேட்பது தைரியமான செயல்.',
+        hotlineTitle: 'உடனடி உதவி எண்கள்', btnFindClinic: 'அருகிலுள்ள சுகாதார நிலையத்தைக் கண்டறிக',
+        refFormTitle: 'மருத்துவமனை / கிளினிக் பரிந்துரைக் கடிதம்',
+        refFormSubtitle: 'அதிகாரப்பூர்வ பரிந்துரைக் கடிதத்தைப் பெற அடிப்படை விவரங்கள் மற்றும் பெற்றோர் சம்மதத்தைப் பூர்த்தி செய்யவும்.',
+        lblName: 'இளைஞரின் முழுப் பெயர் *', lblAge: 'வயது *', lblIc: 'அடையாள அட்டை எண் (விருப்பம்)', lblSchool: 'பள்ளி / கல்வி நிறுவனம் *',
+        lblFacility: 'பரிந்துரைக்கப்படும் இடம் *', guardianSection: 'பெற்றோர் / பாதுகாவலர் விவரம் & சம்மதம்',
+        lblGuardianName: 'பாதுகாவலர் முழுப் பெயர் *', lblRelation: 'உறவு *', lblGuardianPhone: 'பாதுகாவலர் தொலைபேசி *',
+        consentText: 'சட்டப்பூர்வ பெற்றோர்/பாதுகாவலராகிய நான், இந்தப் பரிசோதனை முடிவை அறிந்துகொண்டேன்; மேலும் எனது பிள்ளையை மேலதிக மருத்துவ மதிப்பீட்டிற்காக கிளினிக் அல்லது மருத்துவமனைக்குப் பரிந்துரைக்க சம்மதிக்கிறேன்.',
+        btnGenerateLetter: 'பரிந்துரைக் கடிதத்தை உருவாக்கு', letterModalTitle: 'பரிந்துரைக் கடித முன்னோட்டம்',
+        btnPrintLetter: '🖨 அச்சிடு / PDF சேமி', btnCopyLetter: '📋 கடிதத்தை நகலெடு',
+        errAnswerAll: 'தொடர்வதற்கு முன் அனைத்து கேள்விகளுக்கும் பதிலளிக்கவும்.',
+        toastCopied: 'பரிந்துரைக் கடிதம் நகலெடுக்கப்பட்டது!'
+      }
+    };
+
+    // Data 11 Langkah Relaksasi Otot & 10B (Multibahasa Ringkas)
+    const muscleStepsData = {
+      ms: [
+        'Duduk dengan selesa di atas kerusi.', 'Pejamkan kedua-dua mata anda.', 'Kemudian relaks dan tenangkan fikiran.',
+        'Regangkan kedua-dua tangan ke hadapan selama 5 saat.', 'Kemudian relaks dan lepaskan ketegangan tangan.',
+        'Angkat kedua-dua bahu ke atas selama 5 saat.', 'Kemudian relaks dan turunkan bahu perlahan-lahan.',
+        'Regangkan kedua-dua kaki ke hadapan selama 5 saat.', 'Kemudian relaks dan letakkan kaki semula.',
+        'Tarik nafas dalam-dalam.', 'Hembuskan nafas perlahan-lahan. Anda kini lebih tenang!'
+      ],
+      en: [
+        'Sit comfortably on a chair.', 'Gently close both eyes.', 'Relax and calm your mind.',
+        'Stretch both arms forward for 5 seconds.', 'Relax and release the tension in your arms.',
+        'Raise both shoulders upward for 5 seconds.', 'Relax and slowly drop your shoulders.',
+        'Stretch both legs forward for 5 seconds.', 'Relax and place your feet back down.',
+        'Take a deep breath in.', 'Exhale slowly. You feel much calmer now!'
+      ],
+      zh: [
+        '舒适地坐在椅子上。', '轻轻闭上双眼。', '放松并平静思绪。',
+        '双手向前伸直保持5秒。', '放松双臂，释放紧绷感。',
+        '双肩向上耸起保持5秒。', '放松并缓慢放下双肩。',
+        '双腿向前伸直保持5秒。', '放松并将双脚放回地面。',
+        '深深吸一口气。', '缓慢呼气。你现在更加平静了！'
+      ],
+      ta: [
+        'நாற்காலியில் வசதியாக அமரவும்.', 'இரு கண்களையும் மெதுவாக மூடவும்.', 'மனதை அமைதிப்படுத்தி தளர்த்தவும்.',
+        'இரு கைகளையும் முன்னோக்கி 5 வினாடிகள் நீட்டவும்.', 'கைகளைத் தளர்த்தி இறுக்கத்தை விடவும்.',
+        'இரு தோள்களையும் மேலே 5 வினாடிகள் உயர்த்தவும்.', 'தோள்களை மெதுவாகக் கீழே இறக்கித் தளர்த்தவும்.',
+        'இரு கால்களையும் முன்னோக்கி 5 வினாடிகள் நீட்டவும்.', 'கால்களைத் தளர்த்தி கீழே வைக்கவும்.',
+        'ஆழமாக மூச்சை உள்ளிழுக்கவும்.', 'மெதுவாக மூச்சை வெளிவிடவும். இப்போது நீங்கள் அமைதியாக உள்ளீர்கள்!'
+      ]
+    };
+
+    const cards10BData = [
+      { tag: 'B1: Bersyukur / Gratitude', quote: 'Fokus pada 3 perkara baik yang berlaku hari ini.', desc: 'Rasa terima kasih membantu minda lebih tenang.' },
+      { tag: 'B2: Bernafas Dalam / Breathe', quote: 'Tarik nafas perlahan bila rasa cemas atau tertekan.', desc: 'Membantu mengurangkan debaran dan meningkatkan fokus.' },
+      { tag: 'B3: Bicara Diri / Self-Talk', quote: 'Relaks... tak mengapa. Saya boleh cuba lagi.', desc: 'Kata-kata positif menenangkan fikiran dan emosi.' },
+      { tag: 'B4: Beribadat / Spiritual', quote: 'Luangkan masa untuk ketenangan rohani.', desc: 'Berdoa dan berzikir memberi kekuatan dalaman.' },
+      { tag: 'B5: Berkongsi / Share', quote: 'Jangan pendam seorang diri.', desc: 'Luahkan pada keluarga, kawan baik atau kaunselor.' },
+      { tag: 'B6: Relaksasi Otot / Relax', quote: 'Lepaskan ketegangan pada bahu dan leher.', desc: 'Regangan ringan melancarkan peredaran darah.' },
+      { tag: 'B7: Berehat & Muzik / Rest', quote: 'Pasang lagu kegemaran selama 10 minit.', desc: 'Muzik menenangkan membantu merehatkan minda.' },
+      { tag: 'B8: Beriadah / Recreation', quote: 'Keluar ambil angin atau lakukan hobi anda.', desc: 'Mengalihkan fikiran daripada stres harian.' },
+      { tag: 'B9: Bersenam / Exercise', quote: 'Gerakkan badan sekurang-kurangnya 15 minit.', desc: 'Meningkatkan hormon endorfin yang mencetuskan rasa gembira.' },
+      { tag: 'B10: Berfikiran Positif / Positivity', quote: 'Lihat peluang di sebalik setiap cabaran.', desc: 'Membantu anda mengawal situasi dengan lebih yakin.' }
+    ];
+
+    // =========================================================================
+    // 2. KEADAAN APLIKASI (STATE)
+    // =========================================================================
+    let currentLang = 'ms';
+    let currentStage = 1; // 1 = GAD-2 & Whooley, 2 = Follow-up GAD-7 / PHQ-9
+    let needGAD7 = false;
+    let needPHQ9 = false;
+
+    const screenScores = {
+      gad2: 0,
+      whooleyPos: false,
+      gad7: null,
+      phq9: null,
+      phq9Q9: 0, // > 0 triggers Urgent Suicide/Self-Harm Alert
+      riskLevel: 'normal' // 'normal' | 'ringan' | 'teruk'
+    };
+
+    // Simpan jawapan sementara antara tahap
+    let stage1GadAnswers = [null, null];
+
+    // =========================================================================
+    // 3. FUNGSI BAHASA & SAIZ HURUF
+    // =========================================================================
+    function setLanguage(lang) {
+      currentLang = lang;
+      const dict = i18n[lang];
+
+      // Kemas kini semua elemen bertag data-i18n
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      // Kemas kini butang bahasa aktif
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-lang-btn') === lang;
+        btn.className = isActive
+          ? 'lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-indigo-600 text-white shadow-xs'
+          : 'lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      });
+
+      // Render semula soalan jika berada di skrin saringan
+      if (!document.getElementById('view-screening').classList.contains('hidden')) {
+        if (currentStage === 1) renderStage1();
+        else renderStage2();
+      }
+      renderMuscle();
+      render10B();
+    }
+
+    function setFontSize(size) {
+      const sizes = { sm: '14px', md: '16px', lg: '19px' };
+      document.documentElement.style.fontSize = sizes[size] || '16px';
+
+      document.querySelectorAll('.size-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-size-btn') === size;
+        btn.className = isActive
+          ? 'size-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-indigo-700 shadow-xs'
+          : 'size-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      });
+    }
+
+    // =========================================================================
+    // 4. NAVIGASI SKRIN & MOOD CHECK-IN
+    // =========================================================================
+    function showView(viewId) {
+      document.querySelectorAll('.app-view').forEach((v) => v.classList.add('hidden'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      showView('view-welcome');
+    }
+
+    function selectMood(mood, btnEl) {
+      document.querySelectorAll('.mood-btn').forEach((b) => {
+        b.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+      });
+      btnEl.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+
+      const dict = i18n[currentLang];
+      const map = {
+        happy: dict.moodMsgHappy,
+        okay: dict.moodMsgOkay,
+        anxious: dict.moodMsgAnxious,
+        sad: dict.moodMsgSad
+      };
+      const fb = document.getElementById('moodFeedback');
+      fb.textContent = map[mood];
+      fb.classList.remove('hidden');
+    }
+
+    function openInterventionsDirectly(tabName) {
+      document.getElementById('scoreSummaryCard').classList.add('hidden');
+      document.getElementById('q9ResultBanner').classList.add('hidden');
+      showView('view-result');
+      switchTab(tabName);
+    }
+
+    // =========================================================================
+    // 5. ALIRAN SARINGAN KLINIKAL (GAD-2 / WHOOLEY -> GAD-7 / PHQ-9)
+    // =========================================================================
+    function startScreening() {
+      currentStage = 1;
+      needGAD7 = false;
+      needPHQ9 = false;
+      stage1GadAnswers = [null, null];
+      screenScores.gad2 = 0;
+      screenScores.whooleyPos = false;
+      screenScores.gad7 = null;
+      screenScores.phq9 = null;
+      screenScores.phq9Q9 = 0;
+      document.getElementById('q9LiveAlert').classList.add('hidden');
+
+      renderStage1();
+      showView('view-screening');
+    }
+
+    function buildLikertCard(name, number, questionText, options, onChangeAttr = '') {
+      let optsHtml = options.map((opt, idx) => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-indigo-50/50 cursor-pointer transition has-[:checked]:bg-indigo-50 has-[:checked]:border-indigo-500">
+          <input type="radio" name="${name}" value="${idx}" ${onChangeAttr} class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+          <span class="text-xs font-medium text-slate-700">${opt}</span>
+        </label>
+      `).join('');
+
+      return `
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <p class="text-sm font-bold text-slate-900 mb-3">${number}. ${questionText}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optsHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderStage1() {
+      const d = i18n[currentLang];
+      document.getElementById('screenStageBadge').textContent = d.stage1Badge;
+      document.getElementById('screenTitle').textContent = d.stage1Title;
+      document.getElementById('screenSubtitle').textContent = d.stage1Sub;
+      document.getElementById('screenProgressBar').style.width = '40%';
+      document.getElementById('btnSubmitStage').textContent = d.btnCheckResult;
+      document.getElementById('q9LiveAlert').classList.add('hidden');
+
+      let html = `<p class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 px-1 pt-1">${d.gadHeader}</p>`;
+      html += buildLikertCard('gad2_0', 1, d.gadQuestions[0], d.freqOpts);
+      html += buildLikertCard('gad2_1', 2, d.gadQuestions[1], d.freqOpts);
+
+      html += `<p class="text-xs font-extrabold uppercase tracking-wider text-sky-700 px-1 pt-3">${d.whooleyHeader}</p>`;
+      html += buildLikertCard('whooley_0', 3, d.whooleyQuestions[0], d.yesNoOpts);
+      html += buildLikertCard('whooley_1', 4, d.whooleyQuestions[1], d.yesNoOpts);
+
+      document.getElementById('questionsContainer').innerHTML = html;
+    }
+
+    function renderStage2() {
+      const d = i18n[currentLang];
+      document.getElementById('screenStageBadge').textContent = d.stage2Badge;
+      document.getElementById('screenTitle').textContent = d.stage2Title;
+      document.getElementById('screenSubtitle').textContent = d.stage2Sub;
+      document.getElementById('screenProgressBar').style.width = '85%';
+      document.getElementById('btnSubmitStage').textContent = d.btnFinishScreen;
+
+      let html = '';
+
+      // Sambung GAD-7 (Soalan 3 hingga 7, kerana Soalan 1 & 2 sudah dijawab dalam GAD-2)
+      if (needGAD7) {
+        html += `<p class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 px-1 pt-1">${d.gad7Header}</p>`;
+        for (let i = 2; i < 7; i++) {
+          html += buildLikertCard(`gad7_${i}`, i + 1, d.gadQuestions[i], d.freqOpts);
+        }
+      }
+
+      // Sambung PHQ-9 penuh (Soalan 1 hingga 9; Soalan 9 mempunyai pencetus keselamatan)
+      if (needPHQ9) {
+        html += `<p class="text-xs font-extrabold uppercase tracking-wider text-rose-700 px-1 pt-3">${d.phqHeader}</p>`;
+        for (let i = 0; i < 9; i++) {
+          const triggerAttr = (i === 8) ? 'onchange="checkQ9Live(this.value)"' : '';
+          html += buildLikertCard(`phq9_${i}`, i + 1, d.phqQuestions[i], d.freqOpts, triggerAttr);
+        }
+      }
+
+      document.getElementById('questionsContainer').innerHTML = html;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Pencetus Amaran Segera apabila pengguna memilih jawapan > 0 pada Soalan 9 PHQ-9
+    function checkQ9Live(val) {
+      const alertBox = document.getElementById('q9LiveAlert');
+      if (parseInt(val, 10) > 0) {
+        alertBox.classList.remove('hidden');
+        alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function getRadioVal(name) {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? parseInt(checked.value, 10) : null;
+    }
+
+    function handleStageSubmit() {
+      const d = i18n[currentLang];
+
+      if (currentStage === 1) {
+        const g0 = getRadioVal('gad2_0');
+        const g1 = getRadioVal('gad2_1');
+        const w0 = getRadioVal('whooley_0');
+        const w1 = getRadioVal('whooley_1');
+
+        if (g0 === null || g1 === null || w0 === null || w1 === null) {
+          showToast(d.errAnswerAll);
+          return;
+        }
+
+        stage1GadAnswers = [g0, g1];
+        screenScores.gad2 = g0 + g1;
+        screenScores.whooleyPos = (w0 === 1 || w1 === 1);
+
+        // Tentukan sama ada perlu sambung ke GAD-7 atau PHQ-9
+        needGAD7 = (screenScores.gad2 >= 3);
+        needPHQ9 = screenScores.whooleyPos;
+
+        if (needGAD7 || needPHQ9) {
+          currentStage = 2;
+          renderStage2();
+        } else {
+          // Tiada risiko pada kedua-dua saringan awal -> Normal
+          screenScores.riskLevel = 'normal';
+          finalizeResults();
+        }
+      } else {
+        // Proses Tahap 2 (GAD-7 / PHQ-9)
+        if (needGAD7) {
+          let sumGad = stage1GadAnswers[0] + stage1GadAnswers[1];
+          for (let i = 2; i < 7; i++) {
+            const v = getRadioVal(`gad7_${i}`);
+            if (v === null) { showToast(d.errAnswerAll); return; }
+            sumGad += v;
+          }
+          screenScores.gad7 = sumGad;
+        }
+
+        if (needPHQ9) {
+          let sumPhq = 0;
+          for (let i = 0; i < 9; i++) {
+            const v = getRadioVal(`phq9_${i}`);
+            if (v === null) { showToast(d.errAnswerAll); return; }
+            sumPhq += v;
+            if (i === 8) screenScores.phq9Q9 = v;
+          }
+          screenScores.phq9 = sumPhq;
+        }
+
+        // Pengkelasan Risiko Klinikal:
+        // 1. Jika PHQ-9 Q9 > 0 (Suicide/Self-harm) -> AUTOMATIK TERUK / RUJUKAN SEGERA!
+        // 2. Jika GAD-7 >= 15 atau PHQ-9 >= 15 -> TERUK / RUJUKAN
+        // 3. Jika GAD-7 (5-14) atau PHQ-9 (5-14) -> RINGAN / SEDERHANA
+        // 4. Sebaliknya -> NORMAL
+        const isQ9Pos = screenScores.phq9Q9 > 0;
+        const isSevereGad = screenScores.gad7 !== null && screenScores.gad7 >= 15;
+        const isSeverePhq = screenScores.phq9 !== null && screenScores.phq9 >= 15;
+        const isMildModGad = screenScores.gad7 !== null && screenScores.gad7 >= 5;
+        const isMildModPhq = screenScores.phq9 !== null && screenScores.phq9 >= 5;
+
+        if (isQ9Pos || isSevereGad || isSeverePhq) {
+          screenScores.riskLevel = 'teruk';
+        } else if (isMildModGad || isMildModPhq) {
+          screenScores.riskLevel = 'ringan';
+        } else {
+          screenScores.riskLevel = 'normal';
+        }
+
+        finalizeResults();
+      }
+    }
+
+    function getSeverityLabel(type, score) {
+      if (type === 'gad7') {
+        if (score >= 15) return { text: 'Teruk / Severe', color: 'bg-rose-100 text-rose-800' };
+        if (score >= 10) return { text: 'Sederhana / Moderate', color: 'bg-amber-100 text-amber-800' };
+        if (score >= 5)  return { text: 'Ringan / Mild', color: 'bg-indigo-100 text-indigo-800' };
+        return { text: 'Normal / Minimal', color: 'bg-emerald-100 text-emerald-800' };
+      }
+      if (type === 'phq9') {
+        if (score >= 20) return { text: 'Teruk / Severe', color: 'bg-rose-100 text-rose-800' };
+        if (score >= 15) return { text: 'Sederhana Teruk / Mod. Severe', color: 'bg-rose-100 text-rose-800' };
+        if (score >= 10) return { text: 'Sederhana / Moderate', color: 'bg-amber-100 text-amber-800' };
+        if (score >= 5)  return { text: 'Ringan / Mild', color: 'bg-indigo-100 text-indigo-800' };
+        return { text: 'Normal / Minimal', color: 'bg-emerald-100 text-emerald-800' };
+      }
+      return { text: 'Normal', color: 'bg-emerald-100 text-emerald-800' };
+    }
+
+    function finalizeResults() {
+      const summaryCard = document.getElementById('scoreSummaryCard');
+      const grid = document.getElementById('scoreBadgesGrid');
+      const q9Banner = document.getElementById('q9ResultBanner');
+
+      summaryCard.classList.remove('hidden');
+      let badges = '';
+
+      // Kad Skor GAD-2 / GAD-7
+      if (screenScores.gad7 !== null) {
+        const sev = getSeverityLabel('gad7', screenScores.gad7);
+        badges += `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500">GAD-7 (Keresahan)</p>
+            <p class="text-lg font-extrabold text-slate-900">${screenScores.gad7} / 21</p>
+            <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${sev.color}">${sev.text}</span>
+          </div>`;
+      } else {
+        badges += `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500">GAD-2 (Awal)</p>
+            <p class="text-lg font-extrabold text-slate-900">${screenScores.gad2} / 6</p>
+            <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Risiko Rendah</span>
+          </div>`;
+      }
+
+      // Kad Skor Whooley / PHQ-9
+      if (screenScores.phq9 !== null) {
+        const sev = getSeverityLabel('phq9', screenScores.phq9);
+        badges += `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500">PHQ-9 (Kemurungan)</p>
+            <p class="text-lg font-extrabold text-slate-900">${screenScores.phq9} / 27</p>
+            <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${sev.color}">${sev.text}</span>
+          </div>`;
+      } else {
+        badges += `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500">Whooley (Awal)</p>
+            <p class="text-lg font-extrabold text-slate-900">Negatif</p>
+            <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Risiko Rendah</span>
+          </div>`;
+      }
+
+      grid.innerHTML = badges;
+
+      // Papar amaran khas jika Q9 PHQ-9 > 0
+      if (screenScores.phq9Q9 > 0) {
+        q9Banner.classList.remove('hidden');
+      } else {
+        q9Banner.classList.add('hidden');
+      }
+
+      showView('view-result');
+      switchTab(screenScores.riskLevel);
+    }
+
+    // =========================================================================
+    // 6. PENJANA SURAT RUJUKAN RASMI & PERSETUJUAN WARIS
+    // =========================================================================
+    let latestPlainLetter = '';
+
+    function generateReferralLetter(e) {
+      e.preventDefault();
+      const name = document.getElementById('refName').value.trim();
+      const age = document.getElementById('refAge').value.trim();
+      const ic = document.getElementById('refIc').value.trim() || '-';
+      const school = document.getElementById('refSchool').value.trim();
+      const facility = document.getElementById('refFacility').value;
+      const gName = document.getElementById('refGuardianName').value.trim();
+      const relation = document.getElementById('refRelation').value;
+      const gPhone = document.getElementById('refGuardianPhone').value.trim();
+
+      const today = new Date().toLocaleDateString('ms-MY', { day: '2-digit', month: 'long', year: 'numeric' });
+      const refId = 'TL-' + Math.floor(100000 + Math.random() * 900000);
+
+      const gadSummary = screenScores.gad7 !== null
+        ? `GAD-7: ${screenScores.gad7}/21 (${getSeverityLabel('gad7', screenScores.gad7).text})`
+        : `GAD-2: ${screenScores.gad2}/6`;
+
+      const phqSummary = screenScores.phq9 !== null
+        ? `PHQ-9: ${screenScores.phq9}/27 (${getSeverityLabel('phq9', screenScores.phq9).text})`
+        : `Whooley: ${screenScores.whooleyPos ? 'Positif' : 'Negatif'}`;
+
+      const q9NoteHtml = screenScores.phq9Q9 > 0
+        ? `<div class="mt-2 p-2.5 bg-rose-50 border border-rose-300 rounded-lg text-rose-900 font-bold">
+             AMARAN KESELAMATAN (RED FLAG): Soalan 9 PHQ-9 (Idea mencederakan diri/bunuh diri) = POSITIF (Skor ${screenScores.phq9Q9}/3). Memerlukan penilaian klinikal SEGERA.
+           </div>`
+        : '';
+
+      const q9NotePlain = screenScores.phq9Q9 > 0
+        ? `\n[AMARAN KESELAMATAN / RED FLAG]: Soalan 9 PHQ-9 = POSITIF (Skor ${screenScores.phq9Q9}/3). Memerlukan penilaian klinikal SEGERA.`
+        : '';
+
+      document.getElementById('printableLetter').innerHTML = `
+        <div class="border-b-2 border-slate-800 pb-3 mb-4 flex justify-between items-start">
+          <div>
+            <h2 class="text-base font-extrabold uppercase tracking-wide text-slate-900">SURAT RUJUKAN SARINGAN MINDA SIHAT</h2>
+            <p class="text-[11px] text-slate-600">Dijana melalui Aplikasi Saringan Kendiri Remaja (TenangLah!)</p>
+          </div>
+          <div class="text-right text-[11px]">
+            <p><strong>No. Rujukan:</strong> ${refId}</p>
+            <p><strong>Tarikh:</strong> ${today}</p>
+          </div>
+        </div>
+
+        <p class="mb-3"><strong>Kepada:</strong><br/>Pegawai Perubatan / Kaunselor,<br/>${facility}</p>
+        <p class="mb-3">Tuan/Puan,</p>
+        <p class="font-bold underline mb-3">RUJUKAN PENILAIAN LANJUT KESIHATAN MENTAL REMAJA</p>
+
+        <p class="mb-2">Merujuk perkara di atas, remaja berikut telah menjalani saringan kesihatan mental kendiri dan disyorkan untuk mendapatkan penilaian lanjut:</p>
+
+        <table class="w-full border border-slate-300 mb-3 text-left">
+          <tr class="border-b border-slate-200"><th class="p-2 bg-slate-50 w-1/3">Nama Penuh</th><td class="p-2 font-semibold">${name}</td></tr>
+          <tr class="border-b border-slate-200"><th class="p-2 bg-slate-50">Umur / No. MyKad</th><td class="p-2">${age} tahun / ${ic}</td></tr>
+          <tr class="border-b border-slate-200"><th class="p-2 bg-slate-50">Sekolah / Institusi</th><td class="p-2">${school}</td></tr>
+          <tr><th class="p-2 bg-slate-50">Keputusan Saringan</th><td class="p-2 font-semibold">${gadSummary}<br/>${phqSummary}</td></tr>
+        </table>
+
+        ${q9NoteHtml}
+
+        <div class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+          <p class="font-bold uppercase text-[11px] text-slate-800 mb-1">Pengesahan &amp; Persetujuan Ibu / Bapa / Waris</p>
+          <p class="mb-2">Saya, <strong>${gName}</strong> (${relation}, No. Tel: <strong>${gPhone}</strong>), mengesahkan bahawa saya telah dimaklumkan mengenai keputusan saringan di atas dan bersetuju agar anak/jagaan saya dirujuk ke <strong>${facility}</strong> bagi penilaian dan rawatan lanjut.</p>
+          <div class="grid grid-cols-2 gap-6 pt-6">
+            <div><div class="border-b border-slate-400 h-6"></div><p class="mt-1 text-[10px] text-slate-600">Tandatangan Waris &amp; Tarikh</p></div>
+            <div><div class="border-b border-slate-400 h-6"></div><p class="mt-1 text-[10px] text-slate-600">Cop / Pengesahan Klinik</p></div>
+          </div>
+        </div>
+      `;
+
+      latestPlainLetter =
+`SURAT RUJUKAN SARINGAN MINDA SIHAT (TenangLah!)
+No. Rujukan: ${refId} | Tarikh: ${today}
+Kepada: Pegawai Perubatan / Kaunselor, ${facility}
+
+MAKLUMAT REMAJA:
+- Nama: ${name}
+- Umur / MyKad: ${age} tahun / ${ic}
+- Sekolah: ${school}
+- Keputusan Saringan: ${gadSummary} | ${phqSummary}${q9NotePlain}
+
+PERSETUJUAN WARIS:
+Saya, ${gName} (${relation}, Tel: ${gPhone}), bersetuju agar anak/jagaan saya dirujuk ke ${facility} bagi penilaian dan rawatan lanjut.`;
+
+      const modal = document.getElementById('letterModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLetterModal() {
+      const modal = document.getElementById('letterModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyLetterText() {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = latestPlainLetter;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(i18n[currentLang].toastCopied);
+      } catch (err) {
+        showToast('Gagal menyalin teks.');
+      }
+    }
+
+    // =========================================================================
+    // 7. TAB INTERVENSI, PERNAFASAN, RELAKSASI OTOT & KAD 10B
+    // =========================================================================
+    const tabStyles = {
+      normal: ['bg-white', 'text-emerald-700', 'shadow-xs'],
+      ringan: ['bg-white', 'text-indigo-700', 'shadow-xs'],
+      teruk:  ['bg-white', 'text-rose-700', 'shadow-xs']
+    };
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.score-section').forEach((s) => s.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.remove('bg-white', 'text-emerald-700', 'text-indigo-700', 'text-rose-700', 'shadow-xs');
+        b.classList.add('text-slate-600');
+      });
+      const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      if (activeBtn && tabStyles[tabName]) {
+        activeBtn.classList.remove('text-slate-600');
+        activeBtn.classList.add(...tabStyles[tabName]);
+      }
+    }
+
+    // Latihan Pernafasan (Tarik 4s -> Tahan 10s -> Hembus 6s)
+    let breathInterval = null;
+    let breathRunning = false;
+    let currentCycle = 0;
+    const totalCycles = 5;
+    let stageIdx = 0;
+    let secLeft = 0;
+
+    function getBreathStages() {
+      const d = i18n[currentLang];
+      return [
+        { label: d.breathIn, seconds: 4, orbClass: 'expand' },
+        { label: d.breathHold, seconds: 10, orbClass: 'hold' },
+        { label: d.breathOut, seconds: 6, orbClass: 'shrink' }
+      ];
+    }
+
+    function updateBreathUI() {
+      const stages = getBreathStages();
+      const stage = stages[stageIdx];
+      document.getElementById('breathPhase').textContent = stage.label;
+      document.getElementById('breathTimer').textContent = secLeft + 's';
+      document.getElementById('breathCycle').textContent = `${currentCycle} / ${totalCycles}`;
+      const circle = document.getElementById('breathCircle');
+      circle.classList.remove('expand', 'hold', 'shrink');
+      circle.classList.add(stage.orbClass);
+    }
+
+    function toggleBreathing() {
+      const btn = document.getElementById('breathBtn');
+      const d = i18n[currentLang];
+      if (breathRunning) {
+        clearInterval(breathInterval);
+        breathRunning = false;
+        btn.textContent = d.btnStart;
+        return;
+      }
+      if (currentCycle === 0 || currentCycle > totalCycles) {
+        currentCycle = 1;
+        stageIdx = 0;
+        secLeft = getBreathStages()[0].seconds;
+      }
+      breathRunning = true;
+      btn.textContent = '⏸';
+      updateBreathUI();
+
+      breathInterval = setInterval(() => {
+        secLeft--;
+        if (secLeft <= 0) {
+          stageIdx++;
+          if (stageIdx >= 3) {
+            stageIdx = 0;
+            currentCycle++;
+            if (currentCycle > totalCycles) {
+              clearInterval(breathInterval);
+              breathRunning = false;
+              document.getElementById('breathPhase').textContent = d.breathDone;
+              document.getElementById('breathTimer').textContent = '✓';
+              document.getElementById('breathCircle').classList.remove('expand', 'hold');
+              document.getElementById('breathCircle').classList.add('shrink');
+              btn.textContent = d.btnStartBreath;
+              return;
+            }
+          }
+          secLeft = getBreathStages()[stageIdx].seconds;
+        }
+        updateBreathUI();
+      }, 1000);
+    }
+
+    function resetBreathing() {
+      clearInterval(breathInterval);
+      breathRunning = false;
+      currentCycle = 0;
+      stageIdx = 0;
+      const d = i18n[currentLang];
+      document.getElementById('breathPhase').textContent = d.breathReady;
+      document.getElementById('breathTimer').textContent = d.btnStart;
+      document.getElementById('breathCycle').textContent = '0 / 5';
+      document.getElementById('breathCircle').classList.remove('expand', 'hold', 'shrink');
+      document.getElementById('breathBtn').textContent = d.btnStartBreath;
+    }
+
+    // Relaksasi Otot
+    let muscleIdx = 0;
+    function renderMuscle() {
+      const steps = muscleStepsData[currentLang] || muscleStepsData.ms;
+      const pct = Math.round(((muscleIdx + 1) / steps.length) * 100);
+      document.getElementById('muscleStepNum').textContent = `${muscleIdx + 1} / ${steps.length}`;
+      document.getElementById('muscleProgressPct').textContent = `${pct}%`;
+      document.getElementById('muscleProgressBar').style.width = `${pct}%`;
+      document.getElementById('muscleStepText').textContent = steps[muscleIdx];
+    }
+    function nextMuscle() { muscleIdx = (muscleIdx + 1) % 11; renderMuscle(); }
+    function prevMuscle() { muscleIdx = (muscleIdx - 1 + 11) % 11; renderMuscle(); }
+
+    // Kad 10B
+    let card10bIdx = 0;
+    function render10B() {
+      const c = cards10BData[card10bIdx];
+      document.getElementById('card10bCounter').textContent = `${card10bIdx + 1} / ${cards10BData.length}`;
+      document.getElementById('card10bTag').textContent = c.tag;
+      document.getElementById('card10bQuote').textContent = `"${c.quote}"`;
+      document.getElementById('card10bDesc').textContent = c.desc;
+    }
+    function next10B() { card10bIdx = (card10bIdx + 1) % cards10BData.length; render10B(); }
+    function prev10B() { card10bIdx = (card10bIdx - 1 + cards10BData.length) % cards10BData.length; render10B(); }
+
+    // Modal Poster & Toast
+    function openPosterModal(src, title) {
+      document.getElementById('posterModalTitle').textContent = title;
+      const img = document.getElementById('posterModalImg');
+      img.src = src;
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = `https://placehold.co/600x800/e2e8f0/334155?text=${encodeURIComponent(title)}`;
+      };
+      const modal = document.getElementById('posterModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePosterModal() {
+      const modal = document.getElementById('posterModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      document.getElementById('appToastMsg').textContent = msg;
+      document.getElementById('appToast').classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4000);
+    }
+    function hideToast() {
+      document.getElementById('appToast').classList.add('hidden');
+    }
+
+    // Inisialisasi awal
+    renderMuscle();
+    render10B();
+  </script>
+</body>
+</html>
